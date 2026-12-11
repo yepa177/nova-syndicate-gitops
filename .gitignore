@@ -3,3 +3,4 @@ sealing-key*.yaml
 IAM/keycloak-tls/*.key
 IAM/keycloak-tls/*.key
 *.key
+IAM/ldap-venv/
