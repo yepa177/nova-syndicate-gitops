@@ -1,0 +1,10 @@
+server:
+  readinessProbe:
+    enabled: true
+    path: "/v1/sys/health?standbyok=true&sealedcode=204&uninitcode=204"
+    timeoutSeconds: 10
+    periodSeconds: 10
+    failureThreshold: 3
+  # Optionnel : activer explicitement l’UI
+  dataStorage:
+    enabled: true

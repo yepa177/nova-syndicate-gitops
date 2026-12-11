@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nova-frontend
+  namespace: nova-syndicate
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: vault-issuer
+    cert-manager.io/common-name: "nova.local"
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - nova.local
+    secretName: nova-frontend-tls
+  rules:
+  - host: nova.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: nova-frontend
+            port:
+              number: 80

@@ -571,3 +571,648 @@ Total reclaimed space: 0B
 NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
 APRES / used=16G avail=7.4G pct=68%
 LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261125T094531Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=6.1G pct=73%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/user-1000@3d2a63f98bbb4d63b8fae605a1a40cab-0000000000adc748-00066024e35071e7.journal (3.7M).
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/system@000660610ba2d538-a7f51d98f6db9f99.journal~ (64.0M).
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/user-1000@3d2a63f98bbb4d63b8fae605a1a40cab-0000000000aecede-0006603960005c59.journal (3.5M).
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/system@a6e88591b83943f7998eba775a4c5d36-0000000000afc260-000660610b9b8938.journal (8.2M).
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/user-1000@a6e88591b83943f7998eba775a4c5d36-0000000000afe0ef-000660619a14b01b.journal (3.6M).
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/system@a6e88591b83943f7998eba775a4c5d36-0000000000afe0f0-000660619a1d3d57.journal (81.1M).
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/system@a6e88591b83943f7998eba775a4c5d36-0000000000b1f30d-0006609ea5930025.journal (81.1M).
+Vacuuming done, freed 245.5M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=16G avail=6.5G pct=72%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261127T083646Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=6.4G pct=72%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/user-1000@a6e88591b83943f7998eba775a4c5d36-0000000000b2a74f-000660b22f7b3c6d.journal (3.5M).
+Vacuuming done, freed 3.5M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=16G avail=6.5G pct=72%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261130T122852Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=6.4G pct=72%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/system@a6e88591b83943f7998eba775a4c5d36-0000000000b4063c-000660d6527b23c7.journal (81.2M).
+Vacuuming done, freed 81.2M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/user-1000@a6e88591b83943f7998eba775a4c5d36-0000000000b42bd6-000660da7251066a.journal (3.5M).
+Vacuuming done, freed 3.5M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=16G avail=6.5G pct=72%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261201T104649Z DRY_RUN=0 NIVEAU=3
+AVANT / used=19G avail=4.1G pct=82%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/system@a6e88591b83943f7998eba775a4c5d36-0000000000b61a2f-0006610d15b555fb.journal (80.8M).
+Vacuuming done, freed 80.8M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+E1201 10:47:40.814802 1294894 log.go:32] "RemoveImage from image service failed" err="rpc error: code = DeadlineExceeded desc = context deadline exceeded" image="sha256:4aedb866c914703a0f64da83354c9eb7114c594b061fe671148cfbd400616406"
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=5.8G pct=75%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261201T125656Z DRY_RUN=0 NIVEAU=3
+AVANT / used=19G avail=4.0G pct=83%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+Deleted: docker.io/library/nova-api:v2
+Deleted: docker.io/curlimages/curl:latest
+Deleted: docker.io/library/postgres:16
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=16G avail=6.5G pct=71%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261202T073540Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=5.7G pct=75%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+[RUN] journalctl --vacuum-time=7d
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/user-1000@a6e88591b83943f7998eba775a4c5d36-0000000000b671bd-00066116ae1b2c37.journal (3.6M).
+Vacuuming done, freed 3.6M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+Deleted: docker.io/library/nova-frontend:v3
+Deleted: docker.io/library/nova-frontend:v2
+Deleted: docker.io/library/nova-frontend:v1
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=6.0G pct=74%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261202T161909Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=5.8G pct=75%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+Deleted: docker.io/library/nova-frontend:v4
+Deleted: docker.io/library/nova-frontend:v6
+Deleted: docker.io/library/nova-frontend:v5
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=6.0G pct=74%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261204T095716Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=5.9G pct=75%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/system@a6e88591b83943f7998eba775a4c5d36-0000000000b82b4d-0006614633cde57e.journal (81.1M).
+Vacuuming done, freed 81.1M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=5.9G pct=74%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261205T160239Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=5.9G pct=75%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/user-1000@a6e88591b83943f7998eba775a4c5d36-0000000000b8aaf4-0006615333ab5f8d.journal (3.6M).
+Vacuuming done, freed 3.6M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+Deleted: docker.io/library/postgres:16
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=6.4G pct=72%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261206T070256Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=5.7G pct=75%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/system@a6e88591b83943f7998eba775a4c5d36-0000000000ba3e75-0006617da9cdb481.journal (81.1M).
+Vacuuming done, freed 81.1M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=6.0G pct=74%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261207T191618Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=5.6G pct=76%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/user-1000@a6e88591b83943f7998eba775a4c5d36-0000000000ba76b5-00066183abcb68be.journal (3.8M).
+Vacuuming done, freed 3.8M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] truncate -s 100M -- '/var/lib/kubelet/plugins/kubernetes.io/csi/driver.longhorn.io/e11cb70919377a142992a3f6a455bd42323ab0dbcf7b843d52591c8d911fcb9e/globalmount/audit/audit.log'
+[RUN] truncate -s 100M -- '/var/lib/kubelet/pods/4fa1e636-abce-475b-8e9b-9b8ae273d1d1/volumes/kubernetes.io~csi/pvc-bd5176c8-e87d-4cb5-ab3d-d1f5d208aa45/mount/audit/audit.log'
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+E1207 19:17:00.767157 2342086 log.go:32] "RemoveImage from image service failed" err="rpc error: code = DeadlineExceeded desc = context deadline exceeded" image="sha256:a026aff735540e5492c2ac4a782edd7dffa9b3b816dbda710d63b7a84f2c9b82"
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=6.2G pct=73%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261208T063726Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=5.5G pct=76%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] truncate -s 100M -- '/var/lib/kubelet/plugins/kubernetes.io/csi/driver.longhorn.io/e11cb70919377a142992a3f6a455bd42323ab0dbcf7b843d52591c8d911fcb9e/globalmount/audit/audit.log'
+[RUN] truncate -s 100M -- '/var/lib/kubelet/pods/4fa1e636-abce-475b-8e9b-9b8ae273d1d1/volumes/kubernetes.io~csi/pvc-bd5176c8-e87d-4cb5-ab3d-d1f5d208aa45/mount/audit/audit.log'
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=5.7G pct=75%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261209T075038Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=5.6G pct=76%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/system@a6e88591b83943f7998eba775a4c5d36-0000000000bc51d5-000661b370338789.journal (81.3M).
+Vacuuming done, freed 81.3M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] truncate -s 100M -- '/var/lib/kubelet/plugins/kubernetes.io/csi/driver.longhorn.io/e11cb70919377a142992a3f6a455bd42323ab0dbcf7b843d52591c8d911fcb9e/globalmount/audit/audit.log'
+[RUN] truncate -s 100M -- '/var/lib/kubelet/pods/4fa1e636-abce-475b-8e9b-9b8ae273d1d1/volumes/kubernetes.io~csi/pvc-bd5176c8-e87d-4cb5-ab3d-d1f5d208aa45/mount/audit/audit.log'
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+E1209 07:51:20.883698  688169 log.go:32] "RemoveImage from image service failed" err="rpc error: code = DeadlineExceeded desc = context deadline exceeded" image="sha256:a026aff735540e5492c2ac4a782edd7dffa9b3b816dbda710d63b7a84f2c9b82"
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=6.2G pct=73%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261210T113934Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=5.5G pct=76%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+[RUN] journalctl --vacuum-time=7d
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/user-1000@a6e88591b83943f7998eba775a4c5d36-0000000000bc7b8b-000661b7dac1e67b.journal (3.6M).
+Vacuuming done, freed 3.6M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] truncate -s 100M -- '/var/lib/kubelet/plugins/kubernetes.io/csi/driver.longhorn.io/e11cb70919377a142992a3f6a455bd42323ab0dbcf7b843d52591c8d911fcb9e/globalmount/audit/audit.log'
+[RUN] truncate -s 100M -- '/var/lib/kubelet/pods/4fa1e636-abce-475b-8e9b-9b8ae273d1d1/volumes/kubernetes.io~csi/pvc-bd5176c8-e87d-4cb5-ab3d-d1f5d208aa45/mount/audit/audit.log'
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=5.6G pct=76%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
+HOST=k3s-worker-mrs STAMP=20261211T093741Z DRY_RUN=0 NIVEAU=3
+AVANT / used=17G avail=5.5G pct=76%
+== NIVEAU 1 : journal, caches, tmp ==
+[RUN] journalctl --vacuum-size=200M
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Deleted archived journal /var/log/journal/b66f199105d0429183d4a0ab49edd449/system@a6e88591b83943f7998eba775a4c5d36-0000000000be6606-000661e8ff30f438.journal (81.0M).
+Vacuuming done, freed 81.0M of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+[RUN] journalctl --vacuum-time=7d
+Vacuuming done, freed 0B of archived journals from /var/log/journal/b66f199105d0429183d4a0ab49edd449.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+[RUN] apt-get -y clean
+[RUN] apt-get -y autoclean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[RUN] find /tmp /var/tmp -xdev -type f -mtime +10 -print -delete
+[RUN] find /var/crash /var/spool/abrt -xdev -type f -mtime +14 -print -delete 2>/dev/null || true
+[RUN] find /var/log -xdev -type f \( -name '*.gz' -o -name '*.1' -o -name '*.old' \) -mtime +7 -delete
+== NIVEAU 1b : cache VS Code Remote (workspace + VSIX + vieilles versions) ==
+[RUN] find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find: ‘/home/user/.vscode-server/data/User/workspaceStorage’: No such file or directory
+[WARN] échec find /home/user/.vscode-server/data/User/workspaceStorage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+[RUN] rm -rf /home/user/.vscode-server/data/CachedExtensionVSIXs
+[RUN] find /home/user/.vscode-server -maxdepth 1 -type d -name '????????????????????????????????????????' -mtime +21 -exec rm -rf {} +
+== NIVEAU 2 : logs runtime + pods morts ==
+[RUN] truncate -s 100M -- '/var/lib/kubelet/plugins/kubernetes.io/csi/driver.longhorn.io/e11cb70919377a142992a3f6a455bd42323ab0dbcf7b843d52591c8d911fcb9e/globalmount/audit/audit.log'
+[RUN] truncate -s 100M -- '/var/lib/kubelet/pods/4fa1e636-abce-475b-8e9b-9b8ae273d1d1/volumes/kubernetes.io~csi/pvc-bd5176c8-e87d-4cb5-ab3d-d1f5d208aa45/mount/audit/audit.log'
+[RUN] logrotate -f /etc/logrotate.conf
+== NIVEAU 3 : prune images non utilisées (fenêtre de maintenance) ==
+[RUN] crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmi --prune
+Deleted: ghcr.io/yepa177/nova-syndicate-frontend:latest
+Deleted: ghcr.io/yepa177/nova-syndicate-frontend@sha256:1f41db1be422d312d5719d24a190b4b50601c428a0d9551dc3bc0b72b921af47
+Deleted: ghcr.io/yepa177/nova-syndicate-frontend@sha256:4dec71542f984053ae7cac9e9093d2fa2f9c379ca95a7d1618f6957d2324975c
+[RUN] ctr -n k8s.io snapshots prune
+No help topic for 'prune'
+[WARN] échec ctr -n k8s.io snapshots prune
+[RUN] ctr -n k8s.io content prune references || true
+[RUN] docker image prune -f
+Total reclaimed space: 0B
+[RUN] docker container prune -f
+Total reclaimed space: 0B
+NIVEAU 3 ne touche PAS à Longhorn, etcd, PVC, /var/lib/containerd en rm.
+APRES / used=17G avail=5.6G pct=76%
+LOG=/var/log/disk-hygiene/cleanup-k3s-worker-mrs.log FIN_CLEANUP
